@@ -92,20 +92,18 @@
 .dot .mag:has(+ .mag:hover) > span { transform: translateX(-0.275ch) scale(1.15); }
 
 /* Scroll reveal: only hidden once JS has confirmed it can reveal it again. */
-html.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 500ms ease-out, transform 500ms ease-out;
+/* The children slide, not the block itself: an off-screen block would never trigger the observer. */
+html.js [data-reveal] > * {
+  transform: translateX(-100vw);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-html.js [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
-}
+html.js [data-reveal]:nth-child(even) > * { transform: translateX(100vw); }
+html.js [data-reveal].is-in > * { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   body { animation: none; }
-  html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html.js [data-reveal] > * { transform: none !important; transition: none; }
   .dot { transition: none; }
 }
 
