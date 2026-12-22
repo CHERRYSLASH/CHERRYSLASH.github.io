@@ -1,0 +1,48 @@
+---
+import { work } from '../data/site';
+---
+
+<section id="work" data-crumb-name="selected-work" class="wrap pt-24 md:pt-36">
+  <div data-reveal>
+    <p class="text-sm text-white/50">{work.kicker}</p>
+    <h2 class="dot mt-2 text-[1.75rem] leading-tight md:text-[2.5rem]">Selected work</h2>
+    <p class="mt-3 max-w-[40rem] leading-[1.5] text-white/55">{work.intro}</p>
+  </div>
+
+  <div class="mt-10 md:mt-14">
+    {work.items.map((w, i) => (
+      <article data-reveal class="grid gap-5 border-t border-white/15 py-9 md:grid-cols-[260px_1fr] md:gap-6 md:py-11">
+        <div class="flex gap-3 text-sm md:block">
+          <p class="text-accent">{String(i + 1).padStart(2, '0')}</p>
+          <p class="text-white/55 md:mt-1">{w.kind}</p>
+        </div>
+        <div>
+          <h3 class="dot text-[1.75rem] leading-none md:text-[2.75rem]">{w.title}</h3>
+          <p class="mt-3 text-sm text-white/55">{w.meta}</p>
+          <p class="mt-5 max-w-[46rem] leading-[1.55]">{w.summary}</p>
+          <ul class="mt-5 grid max-w-[46rem] gap-2.5 leading-[1.5] text-white/55">
+            {w.points.map((p) => (
+              <li class="grid grid-cols-[1.1rem_1fr]">
+                <span class="mt-[0.55em] size-1 bg-accent" aria-hidden="true"></span>{p}
+              </li>
+            ))}
+          </ul>
+          <ul class="mt-6 flex flex-wrap gap-1.5" aria-label={`${w.title} stack`}>
+            {w.tags.map((t) => (
+              <li class="rounded-lg border border-white/15 px-2.5 py-1 text-xs text-white/75">{t}</li>
+            ))}
+          </ul>
+          {w.repo && (
+            <a
+              href={w.repo}
+              target="_blank"
+              rel="noopener"
+              class="dot dot-link mt-6 inline-block text-sm tracking-[0.16em] text-white/80"
+              aria-label={`View ${w.title} code on GitHub`}
+            >View code</a>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

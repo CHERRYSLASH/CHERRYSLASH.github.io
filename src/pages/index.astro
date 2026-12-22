@@ -1,0 +1,155 @@
+---
+import '../styles/global.css';
+import Intro from '../components/Intro.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import Background from '../components/Background.astro';
+import { person } from '../data/site';
+
+const description = `${person.name}, ${person.role}. ${person.lead}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{person.name} / {person.role}</title>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <Intro />
+    <Header />
+    <main>
+      <Hero />
+      <Work />
+      <Background />
+    </main>
+    <div id="halo" aria-hidden="true"></div>
+
+    <script>
+      // Header breadcrumb follows the section crossing the middle of the viewport.
+      const crumb = document.querySelector('[data-crumb]');
+      const sections = document.querySelectorAll<HTMLElement>('[data-crumb-name]');
+      const crumbObserver = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting && crumb) crumb.textContent = (e.target as HTMLElement).dataset.crumbName ?? '';
+          }
+        },
+        { rootMargin: '-45% 0px -50% 0px' },
+      );
+      sections.forEach((s) => crumbObserver.observe(s));
+
+      // Reveal blocks once as they enter.
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add('is-in');
+            revealObserver.unobserve(e.target);
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+
+      // Drift down the page when the visitor is idle; any activity stops it and restarts the wait.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const idleMs = 8000;
+        const pxPerSecond = 40;
+        let timer = 0;
+        let frame = 0;
+
+        const drift = () => {
+          if (document.hidden || document.querySelector(':popover-open')) return;
+          let top = scrollY;
+          let last = performance.now();
+          const step = (now: number) => {
+            // Something else moved the page (scrollbar drag, find in page), so let it win.
+            if (Math.abs(scrollY - top) > 2) return wait();
+            top += (pxPerSecond * (now - last)) / 1000;
+            last = now;
+            scrollTo({ top, behavior: 'instant' });
+            if (top < document.documentElement.scrollHeight - innerHeight) frame = requestAnimationFrame(step);
+          };
+          frame = requestAnimationFrame(step);
+        };
+        const wait = () => {
+          cancelAnimationFrame(frame);
+          clearTimeout(timer);
+          timer = window.setTimeout(drift, idleMs);
+        };
+
+        for (const type of ['pointermove', 'pointerdown', 'touchmove', 'wheel', 'keydown', 'visibilitychange']) {
+          addEventListener(type, (e) => {
+            // Browsers can fire a move with no movement when the page scrolls under a still mouse.
+            if (e.type === 'pointermove' && !(e as PointerEvent).movementX && !(e as PointerEvent).movementY) return;
+            wait();
+          }, { passive: true });
+        }
+        wait();
+      }
+
+      // Hover magnifier: large dot type splits into letters, smaller text into words.
+      // The outer span is the fixed hover target and the inner one scales, so growth never steals hover.
+      const magnifiable = (text: string) => {
+        const outer = document.createElement('span');
+        outer.className = 'mag';
+        const inner = document.createElement('span');
+        inner.textContent = text;
+        outer.append(inner);
+        return outer;
+      };
+      const splitWords = (text: string, wrap: (word: string) => Node) =>
+        text.split(/(\s+)/).filter(Boolean).map((part) => (part.trim() ? wrap(part) : part));
+
+      if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+        const halo = document.getElementById('halo')!;
+        addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          halo.style.setProperty('--x', `${e.clientX}px`);
+          halo.style.setProperty('--y', `${e.clientY}px`);
+          halo.classList.add('is-on');
+        });
+        document.documentElement.addEventListener('pointerleave', () => halo.classList.remove('is-on'));
+
+        document.querySelectorAll('main :is(h1, h2, h3, p, li)').forEach((el) => {
+          const byLetter = el.classList.contains('dot');
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const textNodes: Text[] = [];
+          while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+
+          for (const node of textNodes) {
+            if (!node.data.trim()) continue;
+            const line = document.createElement('span');
+            if (byLetter) {
+              // Screen readers get the whole text instead of loose letters.
+              const spoken = document.createElement('span');
+              spoken.className = 'sr-only select-none';
+              spoken.textContent = node.data;
+              const letters = document.createElement('span');
+              letters.ariaHidden = 'true';
+              letters.append(
+                ...splitWords(node.data, (word) => {
+                  const unbroken = document.createElement('span');
+                  unbroken.className = 'whitespace-nowrap';
+                  unbroken.append(...[...word].map(magnifiable));
+                  return unbroken;
+                }),
+              );
+              line.append(spoken, letters);
+            } else {
+              line.append(...splitWords(node.data, magnifiable));
+            }
+            node.replaceWith(line);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

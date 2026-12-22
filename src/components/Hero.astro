@@ -1,0 +1,26 @@
+---
+import { person } from '../data/site';
+---
+
+<section id="top" data-crumb-name="" class="wrap relative grid min-h-svh content-center gap-14 pt-28 pb-28 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-10">
+  <div>
+    <p class="dot text-sm tracking-[0.14em] text-white/50">{person.location}</p>
+    <h1 class="dot mt-3 text-[2.75rem] leading-none md:text-[4rem]">{person.name}</h1>
+    <p class="dot mt-3 text-2xl leading-tight text-white/85 md:text-[2rem]">{person.role}</p>
+    <p class="mt-10 max-w-[34rem] text-base leading-[1.6] md:mt-14">{person.lead}</p>
+    <p class="mt-5 max-w-[34rem] text-base leading-[1.6] text-white/45">{person.background}</p>
+  </div>
+
+  <img
+    src="/me.jpg"
+    alt={person.name}
+    class="halftone brightness-110 mx-auto aspect-square w-full max-w-[16rem] object-cover md:max-w-[26rem]"
+  />
+
+  <a
+    href="#work"
+    class="dot dot-link absolute bottom-8 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-xs tracking-[0.2em] text-white/55 md:flex"
+  >
+    Scroll <span class="mb-1 inline-block size-1.5 rotate-45 border-r border-b border-current" aria-hidden="true"></span>
+  </a>
+</section>

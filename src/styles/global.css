@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "@fontsource-variable/doto/full.css";
+
+@theme {
+  --color-accent: #ffb000;
+  --font-dot: "Doto Variable", ui-monospace, monospace;
+  --container-page: 1100px;
+}
+
+@layer base {
+  html {
+    background: #000;
+    color: #fff;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply font-dot uppercase antialiased;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    animation: page-in 220ms ease-out both;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #000;
+  }
+  button {
+    text-transform: inherit;
+    letter-spacing: inherit;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+}
+
+/* Dot-matrix display type. Hovering a .dot-link morphs square dots into round ones. */
+.dot {
+  font-family: var(--font-dot);
+  font-weight: 700;
+  font-variation-settings: "ROND" 0;
+  transition: font-variation-settings 260ms ease, font-weight 260ms ease, color 160ms ease;
+}
+.dot-link:hover,
+.dot-link:focus-visible {
+  font-variation-settings: "ROND" 100;
+  font-weight: 900;
+  color: var(--color-accent);
+}
+
+/* Dot halo that follows the mouse: a round window onto a fixed dot grid.
+   Position is deliberately not eased: any easing makes it trail behind the cursor. */
+#halo {
+  --r: 110px;
+  position: fixed;
+  top: calc(var(--r) * -1);
+  left: calc(var(--r) * -1);
+  z-index: 30;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  transform: translate(var(--x), var(--y));
+  /* Opaque grey + lighten: dots show on black but never dim or cover text. */
+  background: radial-gradient(#474747 1.2px, transparent 1.6px) calc(var(--r) - var(--x)) calc(var(--r) - var(--y)) / 8px 8px;
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+  pointer-events: none;
+}
+#halo.is-on { opacity: 1; }
+
+/* Hover magnifier (spans are created in index.astro). Letters behave like a dock. */
+.mag,
+.mag > span {
+  display: inline-block;
+}
+.mag > span {
+  transform-origin: 50% 80%;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.mag:hover > span { transform: scale(1.18); }
+/* The rest of the word slides outwards by the width the bigger letters gain, so nothing overlaps. */
+.dot .mag:hover > span { transform: scale(1.4); }
+.dot .mag:hover ~ .mag > span { transform: translateX(0.35ch); }
+.dot .mag:has(~ .mag:hover) > span { transform: translateX(-0.35ch); }
+.dot .mag:hover + .mag > span { transform: translateX(0.275ch) scale(1.15); }
+.dot .mag:has(+ .mag:hover) > span { transform: translateX(-0.275ch) scale(1.15); }
+
+/* Scroll reveal: only hidden once JS has confirmed it can reveal it again. */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+html.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body { animation: none; }
+  html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .dot { transition: none; }
+}
+
+@utility wrap {
+  width: min(100% - 2.5rem, var(--container-page));
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    width: min(100% - 5rem, var(--container-page));
+  }
+}
+
+/* Native popover (mobile contact menu): fade in and out. */
+[popover] {
+  opacity: 0;
+  transition: opacity 160ms ease, display 160ms allow-discrete, overlay 160ms allow-discrete;
+}
+[popover]:popover-open { opacity: 1; }
+@starting-style {
+  [popover]:popover-open { opacity: 0; }
+}
+
+/* Put on a real <img> to render it as a dot screen, matching the type. */
+.halftone {
+  mask-image: radial-gradient(circle, #000 1.5px, transparent 2px);
+  mask-size: 4px 4px;
+}

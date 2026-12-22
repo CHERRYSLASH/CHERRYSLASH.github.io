@@ -1,0 +1,42 @@
+---
+import { links } from '../data/site';
+const ext = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
+---
+
+<!-- Fades content out as it scrolls under the fixed header. -->
+<div class="pointer-events-none fixed inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-black via-black/85 to-transparent md:h-36"></div>
+
+<header class="fixed inset-x-0 top-0 z-20">
+  <div class="wrap flex items-center justify-between pt-6 md:pt-10">
+    <a href="#top" class="dot dot-link text-sm tracking-[0.12em] text-white/75" aria-label="Back to top">
+      ~/<span data-crumb></span>
+    </a>
+
+    <nav aria-label="Contact" class="hidden items-center gap-3 text-sm tracking-[0.16em] md:flex">
+      {links.map((l, i) => (
+        <>
+          {i > 0 && <span class="text-white/30" aria-hidden="true">/</span>}
+          <a href={l.href} {...ext(l.href)} class="dot dot-link text-white/80">{l.label}</a>
+        </>
+      ))}
+    </nav>
+
+    <button
+      popovertarget="contact-menu"
+      class="dot dot-link cursor-pointer text-sm tracking-[0.16em] text-white/80 md:hidden"
+    >Contact</button>
+  </div>
+
+  <div
+    id="contact-menu"
+    popover
+    class="fixed inset-auto top-16 right-5 m-0 min-w-52 rounded-lg border border-white/15 bg-black/95 p-6 text-white backdrop-blur"
+  >
+    <p class="dot mb-4 text-xs tracking-[0.16em] text-white/45">Contact</p>
+    <ul class="grid gap-4 text-lg tracking-[0.12em]">
+      {links.map((l) => (
+        <li><a href={l.href} {...ext(l.href)} class="dot dot-link">{l.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</header>
